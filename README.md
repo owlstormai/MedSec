@@ -101,5 +101,8 @@ tests/             offline unit tests with a tiny fixture corpus
 docs/              design spec, API contract, data spec, diagrams
 ```
 
+## Author
+**Paul Wojnicki** — [LinkedIn](https://linkedin.com/in/pauljwojnicki) · [Owlstorm LLC](https://www.owlstorm.ai)
+
 ## License
 MIT © 2026 Paul Wojnicki, Owlstorm LLC — see [`LICENSE`](LICENSE).
