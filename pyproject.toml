@@ -2,6 +2,9 @@
 name = "medsec"
 version = "0.1.0"
 description = "Grounded-answer RAG for vendor security questionnaires: cites or abstains, never guesses."
+authors = [{ name = "Paul Wojnicki", email = "wojnickiphd@gmail.com" }]
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.12"
 dependencies = [
     "langchain-core>=0.3",
