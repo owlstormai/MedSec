@@ -6,3 +6,6 @@ runs/
 .pytest_cache/
 dist/
 evals/results/history.jsonl
+runs/
+.claude/
+answered_*.xlsx
