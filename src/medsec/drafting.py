@@ -13,8 +13,20 @@ from __future__ import annotations
 
 from langchain_core.documents import Document
 
+import re
+
 from .models import Citation
 from .textutils import Idf, QuestionProfile, content_tokens, sentences, support
+
+_HEADING_LINE = re.compile(r"^(?:#{1,6}\s+.*|(?:[0-9.]+\s+)?[A-Z][\w ,/&\-]{0,70})$")
+
+
+def _prose_only(chunk_text: str) -> str:
+    """Drop heading lines (markdown or bare title-case) so extractive drafts
+    never open with a stray section title glued to a sentence."""
+    kept = [ln for ln in chunk_text.splitlines()
+            if ln.strip() and not _HEADING_LINE.match(ln.strip())]
+    return " ".join(kept)
 
 
 def _mk_citations(hits: list[tuple[Document, float]]) -> list[Citation]:
@@ -48,7 +60,7 @@ class OfflineDrafter:
         # weighting rare question terms far above generic ones.
         scored: list[tuple[float, str, Citation]] = []
         for cit, (doc, _) in zip(citations, hits):
-            for sent in sentences(doc.page_content):
+            for sent in sentences(_prose_only(doc.page_content)):
                 if len(sent) < 25:
                     continue
                 if not (prof.covered([sent]) & distinctive):
