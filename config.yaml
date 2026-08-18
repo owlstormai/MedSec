@@ -1,0 +1,14 @@
+# Runtime configuration — thresholds tuned against data/golden/golden_set.yaml
+provider: auto              # auto -> claude if ANTHROPIC_API_KEY set, else offline
+retrieval:
+  k_bm25: 8                 # candidates from lexical leg
+  k_dense: 8                # candidates from dense leg
+  k_final: 5                # kept after RRF fusion
+  rrf_k: 60                 # RRF dampening constant
+routing:
+  auto_threshold: 0.70      # confidence >= -> auto_answered
+  review_threshold: 0.40    # confidence >= -> needs_review, else abstained
+  claim_support_floor: 0.35 # min lexical support for a claim to count as grounded
+drafting:
+  max_claims: 3
+  sentence_relevance_floor: 0.10
