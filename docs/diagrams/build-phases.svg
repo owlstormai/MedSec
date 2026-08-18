@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 760" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="hdr" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#0e7490"/><stop offset="1" stop-color="#155e75"/>
+    </linearGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
+    </marker>
+    <marker id="arrT" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0e7490"/>
+    </marker>
+  </defs>
+  <rect width="1280" height="760" fill="#f8fafc"/>
+  <rect width="1280" height="86" fill="url(#hdr)"/>
+  <text x="40" y="40" font-size="26" font-weight="700" fill="#ffffff">medicalsecurity — Security Questionnaire Autoresponder</text>
+  <text x="40" y="66" font-size="15" fill="#a5f3fc">Build phases &amp; system flow · grounded RAG with abstention · architecture review · 2026-08-17</text>
+
+  <!-- ===== System flow strip ===== -->
+  <text x="40" y="126" font-size="13" font-weight="700" fill="#64748b" letter-spacing="2">SYSTEM FLOW</text>
+  <g font-size="13" fill="#0f172a">
+    <rect x="40"  y="140" width="150" height="52" rx="8" fill="#e0f2fe" stroke="#0284c7"/>
+    <text x="115" y="162" text-anchor="middle" font-weight="600">Intake</text>
+    <text x="115" y="180" text-anchor="middle" font-size="11" fill="#475569">questionnaire.xlsx</text>
+
+    <rect x="230" y="140" width="150" height="52" rx="8" fill="#e0f2fe" stroke="#0284c7"/>
+    <text x="305" y="162" text-anchor="middle" font-weight="600">Ingest</text>
+    <text x="305" y="180" text-anchor="middle" font-size="11" fill="#475569">chunk + embed corpus</text>
+
+    <rect x="420" y="140" width="170" height="52" rx="8" fill="#ccfbf1" stroke="#0d9488"/>
+    <text x="505" y="162" text-anchor="middle" font-weight="600">Hybrid retrieve</text>
+    <text x="505" y="180" text-anchor="middle" font-size="11" fill="#475569">BM25 + dense → RRF</text>
+
+    <rect x="630" y="140" width="150" height="52" rx="8" fill="#ccfbf1" stroke="#0d9488"/>
+    <text x="705" y="162" text-anchor="middle" font-weight="600">Draft</text>
+    <text x="705" y="180" text-anchor="middle" font-size="11" fill="#475569">citations required</text>
+
+    <rect x="820" y="140" width="160" height="52" rx="8" fill="#fef3c7" stroke="#d97706"/>
+    <text x="900" y="162" text-anchor="middle" font-weight="600">Groundedness</text>
+    <text x="900" y="180" text-anchor="middle" font-size="11" fill="#475569">claim-level self-check</text>
+
+    <rect x="1020" y="140" width="220" height="52" rx="8" fill="#fee2e2" stroke="#dc2626"/>
+    <text x="1130" y="158" text-anchor="middle" font-weight="600">Route</text>
+    <text x="1130" y="174" text-anchor="middle" font-size="10.5" fill="#475569">auto_answered · needs_review</text>
+    <text x="1130" y="187" text-anchor="middle" font-size="10.5" fill="#475569">abstained</text>
+
+    <line x1="190" y1="166" x2="228" y2="166" stroke="#334155" stroke-width="1.6" marker-end="url(#arr)"/>
+    <line x1="380" y1="166" x2="418" y2="166" stroke="#334155" stroke-width="1.6" marker-end="url(#arr)"/>
+    <line x1="590" y1="166" x2="628" y2="166" stroke="#334155" stroke-width="1.6" marker-end="url(#arr)"/>
+    <line x1="780" y1="166" x2="818" y2="166" stroke="#334155" stroke-width="1.6" marker-end="url(#arr)"/>
+    <line x1="980" y1="166" x2="1018" y2="166" stroke="#334155" stroke-width="1.6" marker-end="url(#arr)"/>
+  </g>
+  <g font-size="12" fill="#0f172a">
+    <rect x="420" y="216" width="360" height="44" rx="8" fill="#ede9fe" stroke="#7c3aed"/>
+    <text x="600" y="234" text-anchor="middle" font-weight="600">Human review queue</text>
+    <text x="600" y="250" text-anchor="middle" font-size="11" fill="#475569">approve · edit · reject — full audit trail</text>
+    <rect x="820" y="216" width="200" height="44" rx="8" fill="#dcfce7" stroke="#16a34a"/>
+    <text x="920" y="234" text-anchor="middle" font-weight="600">Export .xlsx</text>
+    <text x="920" y="250" text-anchor="middle" font-size="11" fill="#475569">structure preserved</text>
+    <path d="M1130 192 L1130 238 L782 238" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#arr)"/>
+    <line x1="780" y1="238" x2="818" y2="238" stroke="#334155" stroke-width="1.6" marker-end="url(#arr)"/>
+  </g>
+
+  <!-- ===== Phases ===== -->
+  <text x="40" y="308" font-size="13" font-weight="700" fill="#64748b" letter-spacing="2">BUILD PHASES</text>
+  <g>
+    <!-- Phase 1 -->
+    <rect x="40" y="322" width="280" height="300" rx="12" fill="#ffffff" stroke="#cbd5e1"/>
+    <rect x="40" y="322" width="280" height="46" rx="12" fill="#0e7490"/>
+    <rect x="40" y="352" width="280" height="16" fill="#0e7490"/>
+    <text x="60" y="351" font-size="16" font-weight="700" fill="#ffffff">Phase 1 · Core pipeline</text>
+    <g font-size="12.5" fill="#334155">
+      <text x="60" y="394">• Corpus ingest &amp; chunking (LangChain)</text>
+      <text x="60" y="418">• Hybrid retrieval: BM25 + dense, RRF</text>
+      <text x="60" y="442">• Drafter w/ mandatory citations</text>
+      <text x="60" y="466">• Claim-level groundedness check</text>
+      <text x="60" y="490">• Abstention routing + thresholds</text>
+      <text x="60" y="514">• Offline provider (no keys needed)</text>
+      <text x="60" y="538">• CLI batch runner</text>
+    </g>
+    <rect x="60" y="566" width="240" height="36" rx="8" fill="#f0fdfa" stroke="#0d9488"/>
+    <text x="180" y="589" text-anchor="middle" font-size="12" font-weight="600" fill="#0f766e">✓ Cited answers from the terminal</text>
+
+    <!-- Phase 2 -->
+    <rect x="352" y="322" width="280" height="300" rx="12" fill="#ffffff" stroke="#cbd5e1"/>
+    <rect x="352" y="322" width="280" height="46" rx="12" fill="#155e75"/>
+    <rect x="352" y="352" width="280" height="16" fill="#155e75"/>
+    <text x="372" y="351" font-size="16" font-weight="700" fill="#ffffff">Phase 2 · Eval layer</text>
+    <g font-size="12.5" fill="#334155">
+      <text x="372" y="394">• Golden set (~60 Q) incl. expected-</text>
+      <text x="384" y="410">abstain cases</text>
+      <text x="372" y="434">• recall@k · MRR · faithfulness</text>
+      <text x="372" y="458">• Abstention precision / recall</text>
+      <text x="372" y="482">• thresholds.yaml regression gates</text>
+      <text x="372" y="506">• GitHub Action: fail PR on drop</text>
+      <text x="372" y="530">• Latency &amp; cost tracking</text>
+    </g>
+    <rect x="372" y="566" width="240" height="36" rx="8" fill="#f0fdfa" stroke="#0d9488"/>
+    <text x="492" y="589" text-anchor="middle" font-size="12" font-weight="600" fill="#0f766e">✓ Green CI badge, published metrics</text>
+
+    <!-- Phase 3 -->
+    <rect x="664" y="322" width="280" height="300" rx="12" fill="#ffffff" stroke="#cbd5e1"/>
+    <rect x="664" y="322" width="280" height="46" rx="12" fill="#0f766e"/>
+    <rect x="664" y="352" width="280" height="16" fill="#0f766e"/>
+    <text x="684" y="351" font-size="16" font-weight="700" fill="#ffffff">Phase 3 · Service layer</text>
+    <g font-size="12.5" fill="#334155">
+      <text x="684" y="394">• FastAPI: runs, answers, reviews</text>
+      <text x="684" y="418">• SQLite persistence + audit trail</text>
+      <text x="684" y="442">• XLSX intake → export round-trip</text>
+      <text x="684" y="466">• Column-mapping on upload</text>
+      <text x="684" y="490">• Background run execution</text>
+      <text x="684" y="514">• Provider switch: offline / Claude</text>
+    </g>
+    <rect x="684" y="566" width="240" height="36" rx="8" fill="#f0fdfa" stroke="#0d9488"/>
+    <text x="804" y="589" text-anchor="middle" font-size="12" font-weight="600" fill="#0f766e">✓ API-driven runs end to end</text>
+
+    <!-- Phase 4 -->
+    <rect x="976" y="322" width="280" height="300" rx="12" fill="#ffffff" stroke="#cbd5e1"/>
+    <rect x="976" y="322" width="280" height="46" rx="12" fill="#134e4a"/>
+    <rect x="976" y="352" width="280" height="16" fill="#134e4a"/>
+    <text x="996" y="351" font-size="16" font-weight="700" fill="#ffffff">Phase 4 · Web UI</text>
+    <g font-size="12.5" fill="#334155">
+      <text x="996" y="394">• Intake: upload + column map</text>
+      <text x="996" y="418">• Review queue: draft, citations,</text>
+      <text x="1008" y="434">confidence, approve / edit / reject</text>
+      <text x="996" y="458">• Dashboard: routing &amp; eval trends</text>
+      <text x="996" y="482">• Modern medical aesthetic</text>
+      <text x="996" y="506">• Responsive — phone compatible</text>
+      <text x="996" y="530">• No-build static app via FastAPI</text>
+    </g>
+    <rect x="996" y="566" width="240" height="36" rx="8" fill="#f0fdfa" stroke="#0d9488"/>
+    <text x="1116" y="589" text-anchor="middle" font-size="12" font-weight="600" fill="#0f766e">✓ Full demo, review while observing</text>
+
+    <line x1="320" y1="472" x2="350" y2="472" stroke="#0e7490" stroke-width="2.2" marker-end="url(#arrT)"/>
+    <line x1="632" y1="472" x2="662" y2="472" stroke="#0e7490" stroke-width="2.2" marker-end="url(#arrT)"/>
+    <line x1="944" y1="472" x2="974" y2="472" stroke="#0e7490" stroke-width="2.2" marker-end="url(#arrT)"/>
+  </g>
+
+  <!-- footer -->
+  <g font-size="12" fill="#64748b">
+    <text x="40" y="668" font-weight="700" fill="#475569">Gate:</text>
+    <text x="82" y="668">Phases 1–2 alone are a defensible repo; 3–4 are demo upside.</text>
+    <text x="40" y="692" font-weight="700" fill="#475569">Data:</text>
+    <text x="82" y="692">HECVAT / CAIQ / HIPAA-derived questions · synthetic vendor policy corpus ("Meridian Health Software, Inc.")</text>
+    <text x="40" y="716" font-weight="700" fill="#475569">Thesis:</text>
+    <text x="92" y="716">the hard part of RAG in a regulated setting is knowing when not to answer.</text>
+  </g>
+</svg>
