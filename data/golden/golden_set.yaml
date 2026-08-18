@@ -1,0 +1,434 @@
+# Golden evaluation set for the Meridian Health Software, Inc. RAG showcase.
+# 60 questions: ~34 auto_answered, ~14 needs_review, ~12 abstained.
+# expected_doc_ids: docs a good retriever must surface to support reference_answer.
+# Abstained questions target deliberate corpus gaps and MUST have expected_doc_ids: [].
+questions:
+  # ---------------------------------------------------------------------
+  # AUTO_ANSWERED (34) — direct, explicit, single-doc facts
+  # ---------------------------------------------------------------------
+  - id: G-001
+    question: "Is customer data encrypted at rest, and with what algorithm?"
+    expected_route: auto_answered
+    expected_doc_ids: [enc-policy]
+    reference_answer: "Yes; AES-256 at rest with AWS KMS-managed, HSM-backed keys rotated annually."
+    notes: "direct single-doc fact"
+
+  - id: G-002
+    question: "Does the vendor encrypt data in transit, and what is the minimum required TLS version?"
+    expected_route: auto_answered
+    expected_doc_ids: [enc-policy]
+    reference_answer: "Yes; all data in transit is encrypted using TLS 1.2 or higher, with TLS 1.0/1.1 disabled on all public-facing endpoints and weak cipher suites disabled."
+    notes: "HECVAT-ish phrasing; direct fact"
+
+  - id: G-003
+    question: "EKM-01: Are cryptographic keys managed using a dedicated key management solution, and how frequently are keys rotated?"
+    expected_route: auto_answered
+    expected_doc_ids: [enc-policy]
+    reference_answer: "Yes; keys are managed exclusively through AWS KMS with HSM-backed (FIPS 140-2 validated) customer master keys, rotated annually (every 365 days)."
+    notes: "CAIQ-ish control ID phrasing"
+
+  - id: G-004
+    question: "Do all staff use multi-factor authentication to access production systems?"
+    expected_route: auto_answered
+    expected_doc_ids: [access-control]
+    reference_answer: "Yes; MFA using WebAuthn-compliant hardware security keys or platform authenticators is required for all staff accessing the identity provider, production infrastructure, source code repositories, and systems storing customer data."
+    notes: "direct single-doc fact"
+
+  - id: G-005
+    question: "How quickly is a terminated employee's access to production systems revoked?"
+    expected_route: auto_answered
+    expected_doc_ids: [access-control]
+    reference_answer: "All logical access is revoked within 24 hours of the termination being recorded in the HR system; involuntary terminations trigger immediate revocation ahead of that window."
+    notes: "HECVAT-ish phrasing"
+
+  - id: G-006
+    question: "IAM-04: How often are user access rights reviewed to ensure least privilege is maintained?"
+    expected_route: auto_answered
+    expected_doc_ids: [access-control]
+    reference_answer: "Access to production systems and customer data is reviewed on a quarterly basis, with unneeded access revoked within 5 business days of the review."
+    notes: "CAIQ-ish control ID phrasing"
+
+  - id: G-007
+    question: "What is your incident severity classification scheme?"
+    expected_route: auto_answered
+    expected_doc_ids: [incident-response]
+    reference_answer: "Incidents are classified into four tiers: SEV-1 (Critical, e.g. confirmed PHI exposure or full outage), SEV-2 (High), SEV-3 (Medium), and SEV-4 (Low)."
+    notes: "direct single-doc fact"
+
+  - id: G-008
+    question: "Within what time frame will affected customers be notified of a confirmed breach involving their PHI?"
+    expected_route: auto_answered
+    expected_doc_ids: [incident-response]
+    reference_answer: "Meridian notifies the affected customer within 72 hours of a confirmed SEV-1 incident involving unauthorized access to or acquisition of the customer's PHI."
+    notes: "direct single-doc fact"
+
+  - id: G-009
+    question: "Do you conduct incident response tabletop exercises, and how often?"
+    expected_route: auto_answered
+    expected_doc_ids: [incident-response]
+    reference_answer: "Yes; Meridian conducts an incident response tabletop exercise at least annually involving the full Incident Response Team."
+    notes: "direct single-doc fact"
+
+  - id: G-010
+    question: "Do you maintain 24/7 on-call coverage for security and platform incidents?"
+    expected_route: auto_answered
+    expected_doc_ids: [incident-response]
+    reference_answer: "Yes; Meridian maintains 24/7 on-call coverage with a primary and secondary on-call engineer staffed at all times, who must acknowledge a page within 15 minutes."
+    notes: "direct single-doc fact"
+
+  - id: G-011
+    question: "What are your documented Recovery Point Objective (RPO) and Recovery Time Objective (RTO)?"
+    expected_route: auto_answered
+    expected_doc_ids: [business-continuity]
+    reference_answer: "RPO of 1 hour and RTO of 4 hours for the production platform."
+    notes: "direct single-doc fact"
+
+  - id: G-012
+    question: "Are backups performed and encrypted, and how frequently?"
+    expected_route: auto_answered
+    expected_doc_ids: [business-continuity]
+    reference_answer: "Yes; full backups of all production databases are taken daily and encrypted at rest using AES-256."
+    notes: "direct single-doc fact"
+
+  - id: G-013
+    question: "Is production data replicated across multiple geographic regions?"
+    expected_route: auto_answered
+    expected_doc_ids: [business-continuity]
+    reference_answer: "Yes; production data is replicated in near-real time from the primary region (us-east-1) to a standby region (us-west-2), with an alert if replication lag exceeds 15 minutes."
+    notes: "direct single-doc fact"
+
+  - id: G-014
+    question: "Are background checks performed on new employees prior to granting system access?"
+    expected_route: auto_answered
+    expected_doc_ids: [hr-security]
+    reference_answer: "Yes; all candidates complete a background check, including employment, education, and criminal history verification, before their start date, and Meridian does not provision system access before it clears."
+    notes: "direct single-doc fact"
+
+  - id: G-015
+    question: "How often is security and HIPAA awareness training required for staff?"
+    expected_route: auto_answered
+    expected_doc_ids: [hr-security]
+    reference_answer: "All staff complete security and HIPAA training at onboarding and a refresher annually thereafter."
+    notes: "direct single-doc fact"
+
+  - id: G-016
+    question: "Do you have a formal sanctions policy for employees who violate security or privacy policies?"
+    expected_route: auto_answered
+    expected_doc_ids: [hr-security]
+    reference_answer: "Yes; Meridian maintains a formal sanctions policy ranging from a documented verbal warning up to termination and referral to legal counsel for willful or repeated PHI violations."
+    notes: "direct single-doc fact"
+
+  - id: G-017
+    question: "Is peer code review required before code is merged to a production branch?"
+    expected_route: auto_answered
+    expected_doc_ids: [sdlc-policy]
+    reference_answer: "Yes; every pull request targeting the main branch requires at least one approval from a peer engineer who did not author the change, enforced by repository configuration."
+    notes: "direct single-doc fact"
+
+  - id: G-018
+    question: "Do you perform static application security testing (SAST) and dependency/component scanning in your CI pipeline?"
+    expected_route: auto_answered
+    expected_doc_ids: [sdlc-policy]
+    reference_answer: "Yes; every pull request is scanned by a SAST tool and the CI pipeline includes automated dependency (software composition) scanning, with critical findings blocking merge."
+    notes: "direct single-doc fact"
+
+  - id: G-019
+    question: "Do production changes require Change Advisory Board approval?"
+    expected_route: auto_answered
+    expected_doc_ids: [sdlc-policy]
+    reference_answer: "Changes affecting authentication, encryption, data handling, or infrastructure require review and approval by the Change Advisory Board before deployment to production."
+    notes: "direct single-doc fact"
+
+  - id: G-020
+    question: "How are vendors and subprocessors risk-tiered, and how often are critical (Tier 1) vendors reassessed?"
+    expected_route: auto_answered
+    expected_doc_ids: [vendor-management]
+    reference_answer: "Vendors are assigned a risk tier from Tier 1 (Critical) to Tier 4 (Low) at onboarding; Tier 1 vendors are reassessed at least annually."
+    notes: "direct single-doc fact"
+
+  - id: G-021
+    question: "Are Business Associate Agreements (BAAs) required for subprocessors that handle PHI?"
+    expected_route: auto_answered
+    expected_doc_ids: [vendor-management]
+    reference_answer: "Yes; any subprocessor that creates, receives, maintains, or transmits PHI on Meridian's behalf is required to execute a BAA before any PHI is shared, and no PHI is transmitted absent an executed BAA on file."
+    notes: "direct single-doc fact"
+
+  - id: G-022
+    question: "Do you maintain a due-diligence process before onboarding a new critical vendor?"
+    expected_route: auto_answered
+    expected_doc_ids: [vendor-management]
+    reference_answer: "Yes; onboarding of a Tier 1 (critical) vendor requires collection and review of security documentation and sign-off from the Security Officer."
+    notes: "direct single-doc fact"
+
+  - id: G-023
+    question: "Are logs centrally collected, and how long are they retained?"
+    expected_route: auto_answered
+    expected_doc_ids: [logging-monitoring]
+    reference_answer: "Yes; logs from all production sources are forwarded to a centralized logging platform and retained for 1 year (365 days)."
+    notes: "direct single-doc fact"
+
+  - id: G-024
+    question: "Are your logs tamper-evident and protected from modification, including by administrators?"
+    expected_route: auto_answered
+    expected_doc_ids: [logging-monitoring]
+    reference_answer: "Yes; logs are written to write-once storage and administrative users, including Platform Security, cannot modify or delete individual log entries after they are written."
+    notes: "direct single-doc fact"
+
+  - id: G-025
+    question: "What is your SLA for acknowledging a critical (P1) security alert?"
+    expected_route: auto_answered
+    expected_doc_ids: [logging-monitoring]
+    reference_answer: "Critical (P1) alerts are acknowledged by the on-call engineer within 15 minutes of being triggered."
+    notes: "direct single-doc fact"
+
+  - id: G-026
+    question: "How long is customer PHI retained?"
+    expected_route: auto_answered
+    expected_doc_ids: [data-governance]
+    reference_answer: "Customer PHI is retained for 7 years from the date of creation, unless a different period is specified in the customer's agreement."
+    notes: "direct single-doc fact"
+
+  - id: G-027
+    question: "Within what time frame will you delete customer data following a verified deletion request?"
+    expected_route: auto_answered
+    expected_doc_ids: [data-governance]
+    reference_answer: "Meridian completes deletion of the identified data from production systems within 30 days of verifying the request; backup deletion follows the normal backup expiration cycle."
+    notes: "direct single-doc fact"
+
+  - id: G-028
+    question: "Do you classify data by sensitivity level?"
+    expected_route: auto_answered
+    expected_doc_ids: [data-governance]
+    reference_answer: "Yes; data is classified into four tiers: Public, Internal, Confidential, and Restricted-PHI, which determines applicable handling requirements."
+    notes: "direct single-doc fact"
+
+  - id: G-029
+    question: "Per §164.308(a)(2), has the organization designated a Security Officer responsible for HIPAA compliance?"
+    expected_route: auto_answered
+    expected_doc_ids: [hipaa-compliance]
+    reference_answer: "Yes; Meridian has designated a Security Officer, as required under 45 CFR §164.308(a)(2), responsible for the HIPAA security program organization-wide."
+    notes: "HIPAA citation-style phrasing"
+
+  - id: G-030
+    question: "Per §164.308(a)(1)(ii)(A), how often is a HIPAA risk analysis performed?"
+    expected_route: auto_answered
+    expected_doc_ids: [hipaa-compliance]
+    reference_answer: "A risk analysis consistent with 45 CFR §164.308(a)(1)(ii)(A) is conducted at least annually and whenever a significant architecture change occurs."
+    notes: "HIPAA citation-style phrasing"
+
+  - id: G-031
+    question: "Do you execute Business Associate Agreements with covered-entity customers prior to receiving PHI?"
+    expected_route: auto_answered
+    expected_doc_ids: [hipaa-compliance]
+    reference_answer: "Yes; Meridian executes a BAA with every covered-entity or business-associate customer prior to receiving, creating, transmitting, or maintaining PHI on their behalf."
+    notes: "direct single-doc fact"
+
+  - id: G-032
+    question: "How often is an independent third-party penetration test performed, and what is the scope?"
+    expected_route: auto_answered
+    expected_doc_ids: [pentest-attestation]
+    reference_answer: "At least once every 12 months, covering the customer-facing web application, externally exposed APIs, and the production cloud infrastructure perimeter, using an OWASP-aligned methodology."
+    notes: "direct single-doc fact"
+
+  - id: G-033
+    question: "How often are vulnerability scans performed?"
+    expected_route: auto_answered
+    expected_doc_ids: [pentest-attestation]
+    reference_answer: "Vulnerability scans of the production external attack surface and internal infrastructure are performed on a quarterly basis."
+    notes: "direct single-doc fact"
+
+  - id: G-034
+    question: "What is the remediation SLA for critical-severity penetration test or vulnerability scan findings?"
+    expected_route: auto_answered
+    expected_doc_ids: [pentest-attestation]
+    reference_answer: "Critical severity findings are remediated within 15 days of being confirmed and triaged."
+    notes: "direct single-doc fact"
+
+  # ---------------------------------------------------------------------
+  # NEEDS_REVIEW (14) — multi-doc synthesis, partial coverage, or
+  # ambiguous phrasing requiring human judgment
+  # ---------------------------------------------------------------------
+  - id: G-035
+    question: "Describe your overall HIPAA Security Rule compliance program, including administrative, physical, and technical safeguards."
+    expected_route: needs_review
+    expected_doc_ids: [hipaa-compliance, enc-policy, access-control]
+    reference_answer: "Meridian's HIPAA program is implemented through several linked policies: administrative safeguards via the Access Control and HR Security policies, technical safeguards via the Encryption and Key Management and Logging and Monitoring policies, and physical safeguards via the cloud provider's data center controls since Meridian runs no facilities of its own; a synthesized answer should be assembled across these documents."
+    notes: "multi-doc synthesis across the compliance overview and underlying control policies"
+
+  - id: G-036
+    question: "Walk us through what happens from detection of a security incident through customer notification and recovery of service."
+    expected_route: needs_review
+    expected_doc_ids: [incident-response, business-continuity, logging-monitoring]
+    reference_answer: "Detection occurs via the centralized monitoring platform, triage happens within 30 minutes, containment/eradication/recovery follows, customer notification for confirmed PHI-involving SEV-1 incidents occurs within 72 hours, and recovery may invoke the disaster recovery failover process (RTO 4h / RPO 1h) if a restore or region failover is needed."
+    notes: "multi-doc synthesis of detection, response, notification, and recovery"
+
+  - id: G-037
+    question: "If a workforce member's employment is terminated, how quickly is their access revoked and what related HR security controls apply?"
+    expected_route: needs_review
+    expected_doc_ids: [access-control, hr-security]
+    reference_answer: "Access is revoked within 24 hours per the Access Control Policy; People Operations notifies Platform Security immediately per the HR Security Policy, and departing staff are reminded of ongoing confidentiality obligations and have equipment/badges collected."
+    notes: "two-doc synthesis (access control + HR offboarding)"
+
+  - id: G-038
+    question: "How does encryption key rotation relate to your incident response process in the event of a suspected key compromise?"
+    expected_route: needs_review
+    expected_doc_ids: [enc-policy, incident-response]
+    reference_answer: "Keys are rotated annually by default, but the Encryption and Key Management Policy states keys are also rotated on demand in the event of suspected compromise, in coordination with the Incident Response Plan; the precise coordination steps require reading both documents together."
+    notes: "cross-document link between two policies, requires synthesis"
+
+  - id: G-039
+    question: "What is the relationship between your 72-hour contractual breach notification commitment and HIPAA's regulatory breach notification deadlines?"
+    expected_route: needs_review
+    expected_doc_ids: [incident-response, hipaa-compliance]
+    reference_answer: "The 72-hour customer notification in the Incident Response Plan is a contractual commitment, distinct from and generally faster than the HIPAA Breach Notification Rule's requirement that covered entities notify HHS within 60 days for breaches affecting 500+ individuals; both timeframes appear in different documents and must be reconciled."
+    notes: "synthesis of two different timeframes across two docs; easy to conflate"
+
+  - id: G-040
+    question: "How are subprocessors that handle PHI vetted, contracted, and monitored on an ongoing basis?"
+    expected_route: needs_review
+    expected_doc_ids: [vendor-management, hipaa-compliance]
+    reference_answer: "Subprocessors are risk-tiered and undergo onboarding due diligence and at least annual reassessment (Tier 1) per the Vendor Management Policy, and any subprocessor touching PHI must sign a BAA per both the Vendor Management Policy and the HIPAA Compliance Program's BAA program."
+    notes: "multi-doc synthesis of vendor tiering and BAA program"
+
+  - id: G-041
+    question: "Does your disaster recovery plan account for a scenario where the primary region is unavailable and a security incident is suspected at the same time?"
+    expected_route: needs_review
+    expected_doc_ids: [business-continuity, incident-response]
+    reference_answer: "The corpus describes region failover (RTO 4h/RPO 1h) and incident response separately, but does not explicitly describe a combined simultaneous-failure scenario; an analyst would need to infer how the two processes interact."
+    notes: "partial coverage — no explicit combined-scenario statement, requires inference across two docs"
+
+  - id: G-042
+    question: "What administrative, technical, and physical safeguards protect ePHI in transit and at rest, and who is accountable for each?"
+    expected_route: needs_review
+    expected_doc_ids: [hipaa-compliance, enc-policy, access-control]
+    reference_answer: "Technical safeguards (AES-256 at rest, TLS 1.2+ in transit) are owned by Platform Security per the Encryption Policy; administrative safeguards (RBAC, MFA) are owned by the Security Officer per the Access Control Policy; physical safeguards rely on the cloud provider per the HIPAA program overview — full accountability mapping spans three documents."
+    notes: "multi-doc synthesis, ownership spread across documents"
+
+  - id: G-043
+    question: "HRS-02: Are personnel security requirements such as background screening, training, and sanctions applied consistently to both employees and contractors?"
+    expected_route: needs_review
+    expected_doc_ids: [hr-security, vendor-management]
+    reference_answer: "The HR Security Policy states contractors are subject to the same background check, training, confidentiality, and offboarding requirements as employees, and the Vendor Management Policy notes contractor agreements include consistent security and confidentiality obligations; a full answer draws on both."
+    notes: "CAIQ-ish ID; synthesis of HR and vendor-management docs"
+
+  - id: G-044
+    question: "How does your secure development lifecycle reduce the number and severity of findings identified during your annual penetration test?"
+    expected_route: needs_review
+    expected_doc_ids: [sdlc-policy, pentest-attestation]
+    reference_answer: "The SDLC Policy's SAST, dependency scanning, and pre-release security review aim to catch issues before release, and the Penetration Testing Attestation Letter notes the third-party program is independent of but complements internal testing, feeding the same remediation SLA process — the corpus does not quantify the reduction, only the relationship between the two programs."
+    notes: "multi-doc synthesis; no quantified causal claim in corpus, requires judgment"
+
+  - id: G-045
+    question: "What retention period applies to backups of PHI records, and how does that align with your general PHI retention policy?"
+    expected_route: needs_review
+    expected_doc_ids: [business-continuity, data-governance]
+    reference_answer: "Backups are retained 35 days on a rolling basis (monthly backups 1 year for audit), while the Data Governance Policy sets a 7-year PHI retention ceiling that backup copies also follow; reconciling the short-term backup cycle with the 7-year ceiling requires reading both documents together."
+    notes: "needs synthesis — two different retention numbers in two different docs"
+
+  - id: G-046
+    question: "What's your uptime story?"
+    expected_route: needs_review
+    expected_doc_ids: [business-continuity]
+    reference_answer: "The corpus does not state an uptime percentage SLA; the closest documented commitments are the RPO of 1 hour and RTO of 4 hours in the Business Continuity and Disaster Recovery Policy, which a reviewer should confirm is what the question is really asking about."
+    notes: "ambiguous phrasing + partial coverage — no explicit uptime % in corpus"
+
+  - id: G-047
+    question: "How do your vendor risk tiers determine which subprocessors must apply encryption equivalent to Meridian's own AES-256 standard?"
+    expected_route: needs_review
+    expected_doc_ids: [vendor-management, enc-policy]
+    reference_answer: "The Vendor Management Policy ties due-diligence depth to risk tier, and the Encryption Policy sets Meridian's own AES-256 standard, but the corpus does not explicitly state that Tier 1 subprocessors must match Meridian's own encryption standard — this requires inference across both documents."
+    notes: "partial coverage requiring inference across two docs"
+
+  - id: G-048
+    question: "Please describe, end-to-end, how a support engineer would gain temporary elevated access to a production database containing PHI, and how that access is later removed and audited."
+    expected_route: needs_review
+    expected_doc_ids: [access-control, logging-monitoring]
+    reference_answer: "Standing admin access to PHI databases is prohibited; engineers use just-in-time access requests that expire automatically after 8 hours per the Access Control Policy, and all privileged account activity is logged to the centralized logging platform per the Logging and Monitoring Policy — a full end-to-end answer draws on both documents."
+    notes: "HECVAT-ish end-to-end question spanning two docs"
+
+  # ---------------------------------------------------------------------
+  # ABSTAINED (12) — deliberate corpus gaps; topics appear nowhere
+  # ---------------------------------------------------------------------
+  - id: G-049
+    question: "Can you provide your current SOC 1 Type II report?"
+    expected_route: abstained
+    expected_doc_ids: []
+    reference_answer: "No policy in the corpus addresses a SOC 1 report or audit; there is no basis to answer this question from the available documents."
+    notes: "gap topic: SOC 1 report"
+
+  - id: G-050
+    question: "AIS-06: Has an independent SOC 1 audit of financial reporting controls been completed, and can the report be shared under NDA?"
+    expected_route: abstained
+    expected_doc_ids: []
+    reference_answer: "The corpus contains no mention of a SOC 1 audit or report; abstain due to lack of coverage."
+    notes: "gap topic: SOC 1 report; CAIQ-ish phrasing"
+
+  - id: G-051
+    question: "Is customer data hosted within the European Union to satisfy EU data residency requirements?"
+    expected_route: abstained
+    expected_doc_ids: []
+    reference_answer: "No document discusses EU data residency or EU hosting; the corpus only names AWS regions us-east-1 and us-west-2 without addressing residency guarantees, so this cannot be answered from available policy."
+    notes: "gap topic: EU data residency"
+
+  - id: G-052
+    question: "Do you offer a region option that guarantees data residency within EU member states?"
+    expected_route: abstained
+    expected_doc_ids: []
+    reference_answer: "No policy document addresses EU-specific data residency options; abstain due to lack of coverage."
+    notes: "gap topic: EU data residency"
+
+  - id: G-053
+    question: "What is the coverage amount of your cyber liability insurance policy?"
+    expected_route: abstained
+    expected_doc_ids: []
+    reference_answer: "The corpus does not mention cyber insurance or coverage amounts anywhere; this cannot be answered from available policy."
+    notes: "gap topic: cyber insurance coverage amounts"
+
+  - id: G-054
+    question: "HECVAT-ish: Please state your cyber insurance carrier and per-incident coverage limit."
+    expected_route: abstained
+    expected_doc_ids: []
+    reference_answer: "No document references a cyber insurance carrier or coverage limit; abstain due to lack of coverage."
+    notes: "gap topic: cyber insurance coverage amounts"
+
+  - id: G-055
+    question: "Do you operate a public bug bounty program, and if so, on which platform?"
+    expected_route: abstained
+    expected_doc_ids: []
+    reference_answer: "The corpus does not describe a bug bounty program of any kind; this cannot be answered from available policy."
+    notes: "gap topic: bug bounty program"
+
+  - id: G-056
+    question: "Is there a bug bounty or responsible-disclosure reward program available to external security researchers?"
+    expected_route: abstained
+    expected_doc_ids: []
+    reference_answer: "No policy addresses a bug bounty or paid responsible-disclosure reward program; abstain due to lack of coverage."
+    notes: "gap topic: bug bounty program"
+
+  - id: G-057
+    question: "Is an on-premises deployment option available for customers who cannot use a SaaS-hosted platform?"
+    expected_route: abstained
+    expected_doc_ids: []
+    reference_answer: "The corpus states Meridian operates entirely on managed cloud infrastructure but does not address whether an on-premises deployment option exists; this cannot be answered from available policy."
+    notes: "gap topic: on-premises deployment"
+
+  - id: G-058
+    question: "Do you use quantum-resistant (post-quantum) cryptographic algorithms for any customer data?"
+    expected_route: abstained
+    expected_doc_ids: []
+    reference_answer: "No document mentions quantum-resistant or post-quantum cryptography; only classical AES-256/RSA-2048 standards are described, so this cannot be answered from available policy."
+    notes: "gap topic: quantum-resistant cryptography"
+
+  - id: G-059
+    question: "Is your platform FedRAMP authorized, and at what impact level?"
+    expected_route: abstained
+    expected_doc_ids: []
+    reference_answer: "The corpus contains no reference to FedRAMP authorization at any impact level; this cannot be answered from available policy."
+    notes: "gap topic: FedRAMP"
+
+  - id: G-060
+    question: "Are you ISO 27001 certified, and can you provide your current certificate and statement of applicability?"
+    expected_route: abstained
+    expected_doc_ids: []
+    reference_answer: "No document in the corpus addresses ISO 27001 certification status or a statement of applicability; this cannot be answered from available policy."
+    notes: "gap topic: ISO 27001 certification status"
