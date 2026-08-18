@@ -72,13 +72,18 @@ def _prefix(t: str) -> str:
     return t[:_PREFIX_LEN]
 
 
-def _variants(t: str) -> set[str]:
-    """Cheap morphology folds: tiered->tier, hours->hour, scans->scan."""
-    out = {t, t + "s"}
+def _variants(t: str) -> list[str]:
+    """Cheap morphology folds: tiered->tier, hours->hour, scans->scan.
+
+    Ordered by priority (exact form first) — lookup takes the first hit, so the
+    order must be deterministic, never set-iteration order.
+    """
+    out = [t, t + "s"]
     for suf in ("ing", "ed", "es", "s"):
         if t.endswith(suf) and len(t) - len(suf) >= 3:
-            out.add(t[: -len(suf)])
-    return out
+            out.append(t[: -len(suf)])
+    seen: set[str] = set()
+    return [v for v in out if not (v in seen or seen.add(v))]
 
 
 @dataclass
@@ -103,7 +108,7 @@ class QuestionProfile:
             ev |= content_tokens(text)
         ev_prefixes = {_prefix(t) for t in ev}
         return {t for t in self.topical
-                if (_variants(t) & ev) or _prefix(t) in ev_prefixes}
+                if (set(_variants(t)) & ev) or _prefix(t) in ev_prefixes}
 
     def coverage(self, evidence_texts: list[str]) -> float:
         """IDF-weighted coverage. Gap terms sit in the denominator and can never
@@ -111,13 +116,15 @@ class QuestionProfile:
         total = sum(self.weights.values())
         if not total:
             return 0.0
+        # sorted(): float summation order must not depend on set iteration order,
+        # which varies with per-process hash randomization and made evals flaky.
         cov = self.covered(evidence_texts)
-        return sum(self.topical[t] for t in cov) / total
+        return sum(self.topical[t] for t in sorted(cov)) / total
 
     def uncovered(self, evidence_texts: list[str]) -> list[str]:
         cov = self.covered(evidence_texts)
         missing = {t: w for t, w in self.weights.items() if t not in cov}
-        return sorted(missing, key=missing.get, reverse=True)
+        return sorted(missing, key=lambda t: (-missing[t], t))  # weight desc, then alpha: stable output
 
 
 class Idf:
@@ -159,7 +166,9 @@ class Idf:
             # Hyphenated words split into parts ("risk-tiered" -> risk, tiered) so
             # they tokenize the same way the corpus does; each part inherits the
             # surface-entity flag of the whole word ("AES-256" -> aes, 256).
-            for part in re.findall(r"[a-z0-9]+", w.lower()):
+            # _TOKEN_RE keeps dotted identifiers ("164.308") whole, matching how
+            # the corpus itself was tokenized.
+            for part in _TOKEN_RE.findall(w.lower()):
                 if part in STOPWORDS or len(part) < 2:
                     continue
                 toks.append(part)
