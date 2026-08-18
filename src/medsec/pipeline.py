@@ -1,4 +1,5 @@
 """Per-question orchestration: retrieve -> draft -> groundedness gate -> route."""
+
 from __future__ import annotations
 
 import time
@@ -28,25 +29,30 @@ class Pipeline:
         chunks = load_corpus(corpus_dir)
         self.retriever = HybridRetriever(
             chunks,
-            k_bm25=r["k_bm25"], k_dense=r["k_dense"],
-            k_final=r["k_final"], rrf_k=r["rrf_k"],
+            k_bm25=r["k_bm25"],
+            k_dense=r["k_dense"],
+            k_final=r["k_final"],
+            rrf_k=r["rrf_k"],
         )
         self.idf = Idf([c.page_content for c in chunks])
         self.drafter = make_drafter(self.provider, self.cfg, self.idf)
 
     def answer(self, q: Question) -> Answer:
-        query = q.text + " " + " ".join(
-            SYNONYMS[t] for t in SYNONYMS if t in q.text.lower())
-        hits = self.retriever.retrieve(query)  # full text + synonym bridge (BM25 can use real § citations)
-        gated = strip_control_label(q.text)     # gating/drafting sees the topic, not the row label
+        query = q.text + " " + " ".join(SYNONYMS[t] for t in SYNONYMS if t in q.text.lower())
+        hits = self.retriever.retrieve(
+            query
+        )  # full text + synonym bridge (BM25 can use real § citations)
+        gated = strip_control_label(q.text)  # gating/drafting sees the topic, not the row label
         draft, citations = self.drafter.draft(gated, hits) if hits else ("", [])
-        claims, confidence, route, reason = score_and_route(gated, draft, citations, hits, self.cfg, self.idf)
+        claims, confidence, route, reason = score_and_route(
+            gated, draft, citations, hits, self.cfg, self.idf
+        )
         return Answer(
             answer_id=_new_id("a"),
             question_id=q.question_id,
             section=q.section,
             question=q.text,
-            draft=draft if route != Route.ABSTAIN else draft,
+            draft=draft,
             citations=citations if route != Route.ABSTAIN else [],
             claims=claims,
             confidence=confidence,

@@ -1,5 +1,5 @@
 {
-  "ran_at": "2026-08-18T04:23:06+00:00",
+  "ran_at": "2026-08-18T05:08:35+00:00",
   "n_questions": 60,
   "recall_at_5": 0.9097,
   "mrr": 0.9375,
@@ -7,21 +7,12 @@
   "abstention_precision": 0.8,
   "abstention_recall": 1.0,
   "route_accuracy": 0.75,
-  "latency_ms_total": 446,
-  "latency_ms_per_q": 7.4,
+  "latency_ms_total": 440,
+  "latency_ms_per_q": 7.3,
   "gates_passed": true,
   "history": [
     {
-      "ran_at": "2026-08-18T04:23:05+00:00",
-      "recall_at_5": 0.9097,
-      "mrr": 0.9375,
-      "faithfulness": 1.0,
-      "abstention_precision": 0.8,
-      "abstention_recall": 1.0,
-      "gates_passed": true
-    },
-    {
-      "ran_at": "2026-08-18T04:23:06+00:00",
+      "ran_at": "2026-08-18T05:08:35+00:00",
       "recall_at_5": 0.9097,
       "mrr": 0.9375,
       "faithfulness": 1.0,

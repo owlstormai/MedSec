@@ -3,6 +3,7 @@
 Chunk ids are stable ("doc-id::n") so citations, the golden set, and the audit
 trail all reference the same identifiers across runs.
 """
+
 from __future__ import annotations
 
 import re
@@ -24,7 +25,7 @@ def parse_policy_file(path: Path) -> tuple[dict, str]:
     for key in ("doc_id", "title"):
         if key not in meta:
             raise ValueError(f"{path.name}: frontmatter missing '{key}'")
-    return meta, raw[m.end():]
+    return meta, raw[m.end() :]
 
 
 def load_corpus(corpus_dir: Path) -> list[Document]:

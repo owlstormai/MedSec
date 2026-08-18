@@ -9,14 +9,15 @@
 Either way, every sentence in a draft must carry a [Cn] marker; the groundedness
 gate treats an uncited or unsupported claim as a reason to route away from auto.
 """
-from __future__ import annotations
 
-from langchain_core.documents import Document
+from __future__ import annotations
 
 import re
 
+from langchain_core.documents import Document
+
 from .models import Citation
-from .textutils import Idf, QuestionProfile, content_tokens, sentences, support
+from .textutils import Idf, sentences, support
 
 _HEADING_LINE = re.compile(r"^(?:#{1,6}\s+.*|(?:[0-9.]+\s+)?[A-Z][\w ,/&\-]{0,70})$")
 
@@ -24,8 +25,9 @@ _HEADING_LINE = re.compile(r"^(?:#{1,6}\s+.*|(?:[0-9.]+\s+)?[A-Z][\w ,/&\-]{0,70
 def _prose_only(chunk_text: str) -> str:
     """Drop heading lines (markdown or bare title-case) so extractive drafts
     never open with a stray section title glued to a sentence."""
-    kept = [ln for ln in chunk_text.splitlines()
-            if ln.strip() and not _HEADING_LINE.match(ln.strip())]
+    kept = [
+        ln for ln in chunk_text.splitlines() if ln.strip() and not _HEADING_LINE.match(ln.strip())
+    ]
     return " ".join(kept)
 
 
@@ -49,7 +51,9 @@ class OfflineDrafter:
         self.max_claims = max_claims
         self.floor = sentence_relevance_floor
 
-    def draft(self, question: str, hits: list[tuple[Document, float]]) -> tuple[str, list[Citation]]:
+    def draft(
+        self, question: str, hits: list[tuple[Document, float]]
+    ) -> tuple[str, list[Citation]]:
         """Compose an extractive, citation-marked draft. Empty draft => nothing groundable."""
         citations = _mk_citations(hits)
         prof = self.idf.profile(question)
@@ -59,7 +63,7 @@ class OfflineDrafter:
         # Score every sentence in every retrieved chunk against the question,
         # weighting rare question terms far above generic ones.
         scored: list[tuple[float, str, Citation]] = []
-        for cit, (doc, _) in zip(citations, hits):
+        for cit, (doc, _) in zip(citations, hits, strict=True):
             for sent in sentences(_prose_only(doc.page_content)):
                 if len(sent) < 25:
                     continue
@@ -107,10 +111,13 @@ class ClaudeDrafter:
         self._llm = ChatAnthropic(model=model, max_tokens=400, temperature=0)
         self.max_claims = max_claims
 
-    def draft(self, question: str, hits: list[tuple[Document, float]]) -> tuple[str, list[Citation]]:
+    def draft(
+        self, question: str, hits: list[tuple[Document, float]]
+    ) -> tuple[str, list[Citation]]:
         citations = _mk_citations(hits)
         context = "\n\n".join(
-            f"[{c.marker}] ({c.doc_title})\n{doc.page_content}" for c, (doc, _) in zip(citations, hits)
+            f"[{c.marker}] ({c.doc_title})\n{doc.page_content}"
+            for c, (doc, _) in zip(citations, hits, strict=True)
         )
         msg = self._llm.invoke(
             [("system", CLAUDE_SYSTEM), ("human", f"Context:\n{context}\n\nQuestion: {question}")]

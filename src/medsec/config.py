@@ -1,4 +1,5 @@
 """Configuration loading. Thresholds live in config.yaml, not in code."""
+
 from __future__ import annotations
 
 import os

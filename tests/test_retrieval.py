@@ -1,6 +1,3 @@
-from medsec.models import Question
-
-
 def test_bm25_catches_control_identifier(pipeline):
     hits = pipeline.retriever.retrieve("How often are access rights reviewed per 164.308(a)(4)?")
     assert hits, "expected retrieval hits"

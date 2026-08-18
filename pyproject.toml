@@ -19,7 +19,7 @@ dependencies = [
 
 [project.optional-dependencies]
 claude = ["langchain-anthropic>=0.3"]
-dev = ["pytest>=8.3", "httpx>=0.27"]
+dev = ["pytest>=8.3", "httpx>=0.27", "ruff>=0.7"]
 
 [project.scripts]
 medsec = "medsec.cli:main"
@@ -30,3 +30,16 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/medsec"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests", "evals", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF"]
+ignore = ["E501"]  # long strings in prompts/docs; formatter handles code lines
+
+[tool.ruff.lint.per-file-ignores]
+"evals/run_evals.py" = ["E402"]  # sys.path bootstrap must precede imports
+"tests/conftest.py" = ["E402"]

@@ -1,4 +1,5 @@
 """CLI batch runner — the Phase-1 deliverable: cited answers from the terminal."""
+
 from __future__ import annotations
 
 import argparse
@@ -17,7 +18,9 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="medsec", description=__doc__)
     sub = p.add_subparsers(dest="cmd", required=True)
     runp = sub.add_parser("run", help="answer a questionnaire workbook")
-    runp.add_argument("xlsx", nargs="?", default=str(REPO_ROOT / "data/questionnaires/sample_hecvat.xlsx"))
+    runp.add_argument(
+        "xlsx", nargs="?", default=str(REPO_ROOT / "data/questionnaires/sample_hecvat.xlsx")
+    )
     runp.add_argument("--out", default=None, help="path for the answered workbook")
     runp.add_argument("--corpus", default=str(REPO_ROOT / "data/corpus"))
     sub.add_parser("serve", help="start the API + web UI")
@@ -25,6 +28,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.cmd == "serve":
         import uvicorn
+
         uvicorn.run("medsec.api:app", host="127.0.0.1", port=8077)
         return 0
 
@@ -44,9 +48,15 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"      [{c.marker}] {c.doc_title} — {c.chunk_id}")
         print()
     counts = {r: sum(1 for a in answers if a.route == r) for r in Route}
-    print(f"—— {len(answers)} questions in {ms} ms · "
-          f"auto {counts[Route.AUTO]} · review {counts[Route.REVIEW]} · abstain {counts[Route.ABSTAIN]}")
-    out = Path(args.out) if args.out else Path(args.xlsx).with_name("answered_" + Path(args.xlsx).name)
+    print(
+        f"—— {len(answers)} questions in {ms} ms · "
+        f"auto {counts[Route.AUTO]} · review {counts[Route.REVIEW]} · abstain {counts[Route.ABSTAIN]}"
+    )
+    out = (
+        Path(args.out)
+        if args.out
+        else Path(args.xlsx).with_name("answered_" + Path(args.xlsx).name)
+    )
     out.write_bytes(export_workbook(data, answers))
     print(f"exported → {out}")
     return 0

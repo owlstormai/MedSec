@@ -1,8 +1,8 @@
 import io
 
+import pytest
 from openpyxl import Workbook, load_workbook
 
-from medsec.models import Question
 from medsec.xlsx_io import export_workbook, read_questionnaire
 
 
@@ -38,8 +38,5 @@ def test_missing_question_column_raises(pipeline):
     wb.active.append(["Nope"])
     buf = io.BytesIO()
     wb.save(buf)
-    try:
+    with pytest.raises(ValueError, match="Question"):
         read_questionnaire(buf.getvalue())
-        assert False, "should have raised"
-    except ValueError as e:
-        assert "Question" in str(e)

@@ -1,13 +1,13 @@
 """FastAPI service — implements docs/api-contract.md and serves the web UI."""
+
 from __future__ import annotations
 
 import json
 import os
 from pathlib import Path
-from typing import Optional
 
 from fastapi import FastAPI, Form, HTTPException, Request, UploadFile
-from fastapi.responses import FileResponse, Response
+from fastapi.responses import Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -48,10 +48,13 @@ def health():
 
 
 @app.post("/api/runs", status_code=202)
-async def create_run(request: Request, file: Optional[UploadFile] = None,
-                     question_col: str = Form("Question"),
-                     section_col: str = Form("Section"),
-                     id_col: str = Form("Qnum")):
+async def create_run(
+    request: Request,
+    file: UploadFile | None = None,
+    question_col: str = Form("Question"),
+    section_col: str = Form("Section"),
+    id_col: str = Form("Qnum"),
+):
     if file is not None:
         data = await file.read()
         filename = file.filename or "questionnaire.xlsx"
@@ -61,15 +64,16 @@ async def create_run(request: Request, file: Optional[UploadFile] = None,
         except Exception:
             body = {}
         if not body.get("use_sample"):
-            raise HTTPException(422, "upload a file or pass {\"use_sample\": true}")
+            raise HTTPException(422, 'upload a file or pass {"use_sample": true}')
         if not SAMPLE.exists():
             raise HTTPException(503, "bundled sample questionnaire not present")
         data, filename = SAMPLE.read_bytes(), SAMPLE.name
     try:
-        questions = read_questionnaire(data, question_col=question_col,
-                                       section_col=section_col, id_col=id_col)
+        questions = read_questionnaire(
+            data, question_col=question_col, section_col=section_col, id_col=id_col
+        )
     except ValueError as e:
-        raise HTTPException(422, str(e))
+        raise HTTPException(422, str(e)) from e
     store = _db()
     run_id = store.create_run(filename, data, (question_col, section_col, id_col))
     try:
@@ -77,7 +81,7 @@ async def create_run(request: Request, file: Optional[UploadFile] = None,
         store.finish_run(run_id, answers, ms)
     except Exception as e:  # keep the run row; surface the failure
         store.finish_run(run_id, [], 0, status="error")
-        raise HTTPException(500, f"run failed: {e}")
+        raise HTTPException(500, f"run failed: {e}") from e
     return {"run_id": run_id, "status": "done"}
 
 
@@ -95,17 +99,19 @@ def get_run(run_id: str):
 
 
 @app.get("/api/runs/{run_id}/answers")
-def run_answers(run_id: str, route: Optional[str] = None, status: Optional[str] = None):
+def run_answers(run_id: str, route: str | None = None, status: str | None = None):
     if not _db().get_run(run_id):
         raise HTTPException(404, "run not found")
-    return [a.model_dump(exclude={"claims", "retrieved_doc_ids"})
-            for a in _db().answers_for(run_id, route=route, status=status)]
+    return [
+        a.model_dump(exclude={"claims", "retrieved_doc_ids"})
+        for a in _db().answers_for(run_id, route=route, status=status)
+    ]
 
 
 class ReviewBody(BaseModel):
     action: str
-    edited_text: Optional[str] = None
-    reviewer: Optional[str] = None
+    edited_text: str | None = None
+    reviewer: str | None = None
 
 
 @app.post("/api/answers/{answer_id}/review")
@@ -113,12 +119,13 @@ def review(answer_id: str, body: ReviewBody):
     if body.action not in ("approve", "edit", "reject"):
         raise HTTPException(422, "action must be approve|edit|reject")
     try:
-        a = _db().review(answer_id, body.action, edited_text=body.edited_text,
-                         reviewer=body.reviewer)
-    except KeyError:
-        raise HTTPException(404, "answer not found")
+        a = _db().review(
+            answer_id, body.action, edited_text=body.edited_text, reviewer=body.reviewer
+        )
+    except KeyError as e:
+        raise HTTPException(404, "answer not found") from e
     except ValueError as e:
-        raise HTTPException(422, str(e))
+        raise HTTPException(422, str(e)) from e
     return a.model_dump(exclude={"claims", "retrieved_doc_ids"})
 
 
@@ -126,8 +133,8 @@ def review(answer_id: str, body: ReviewBody):
 def export(run_id: str):
     try:
         original, _cols = _db().run_original(run_id)
-    except KeyError:
-        raise HTTPException(404, "run not found")
+    except KeyError as e:
+        raise HTTPException(404, "run not found") from e
     data = export_workbook(original, _db().answers_for(run_id))
     return Response(
         data,

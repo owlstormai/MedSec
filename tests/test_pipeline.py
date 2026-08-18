@@ -14,7 +14,10 @@ def test_direct_fact_is_answered_with_citations(pipeline):
 
 
 def test_uncovered_topic_abstains(pipeline):
-    a = _answer(pipeline, "Do you hold FedRAMP authorization and quantum-resistant cryptography certifications?")
+    a = _answer(
+        pipeline,
+        "Do you hold FedRAMP authorization and quantum-resistant cryptography certifications?",
+    )
     assert a.route == Route.ABSTAIN
     assert a.abstain_reason and "human" in a.abstain_reason
     assert a.citations == []
@@ -28,6 +31,9 @@ def test_every_claim_carries_a_marker(pipeline):
 
 
 def test_confidence_bounds(pipeline):
-    for q in ("Is data encrypted in transit?", "Describe your interplanetary disaster recovery site."):
+    for q in (
+        "Is data encrypted in transit?",
+        "Describe your interplanetary disaster recovery site.",
+    ):
         a = _answer(pipeline, q)
         assert 0.0 <= a.confidence <= 1.0

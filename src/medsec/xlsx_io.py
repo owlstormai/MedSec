@@ -1,10 +1,11 @@
 """Questionnaire intake and export. The export writes answers back into the
 uploaded workbook (structure preserved) and appends a Provenance sheet with the
 full citation/audit trail — the artifact a customer's GRC team actually receives."""
+
 from __future__ import annotations
 
 import io
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Alignment, Font
@@ -12,16 +13,21 @@ from openpyxl.styles import Alignment, Font
 from .models import Answer, Question, ReviewStatus, Route
 
 
-def read_questionnaire(data: bytes, *, question_col: str = "Question",
-                       section_col: str = "Section", id_col: str = "Qnum") -> list[Question]:
+def read_questionnaire(
+    data: bytes,
+    *,
+    question_col: str = "Question",
+    section_col: str = "Section",
+    id_col: str = "Qnum",
+) -> list[Question]:
     wb = load_workbook(io.BytesIO(data), read_only=True)
     ws = wb.worksheets[0]
     rows = ws.iter_rows(values_only=True)
     header = [str(h).strip() if h else "" for h in next(rows)]
     try:
         qi = header.index(question_col)
-    except ValueError:
-        raise ValueError(f"column '{question_col}' not found; header is {header}")
+    except ValueError as e:
+        raise ValueError(f"column '{question_col}' not found; header is {header}") from e
     si = header.index(section_col) if section_col in header else None
     ii = header.index(id_col) if id_col in header else None
     out: list[Question] = []
@@ -29,22 +35,33 @@ def read_questionnaire(data: bytes, *, question_col: str = "Question",
         text = row[qi] if qi < len(row) else None
         if not text or not str(text).strip():
             continue
-        out.append(Question(
-            question_id=str(row[ii]).strip() if ii is not None and row[ii] else f"Q{n - 1}",
-            section=str(row[si]).strip() if si is not None and row[si] else "",
-            text=str(text).strip(),
-        ))
+        out.append(
+            Question(
+                question_id=str(row[ii]).strip() if ii is not None and row[ii] else f"Q{n - 1}",
+                section=str(row[si]).strip() if si is not None and row[si] else "",
+                text=str(text).strip(),
+            )
+        )
     if not out:
         raise ValueError("no questions found in workbook")
     return out
 
 
-_ROUTE_LABEL = {Route.AUTO: "Auto-answered", Route.REVIEW: "Needs review", Route.ABSTAIN: "Abstained"}
+_ROUTE_LABEL = {
+    Route.AUTO: "Auto-answered",
+    Route.REVIEW: "Needs review",
+    Route.ABSTAIN: "Abstained",
+}
 
 
-def export_workbook(original: bytes | None, answers: list[Answer], *,
-                    question_col: str = "Question", answer_col: str = "Vendor Answer",
-                    comment_col: str = "Comments") -> bytes:
+def export_workbook(
+    original: bytes | None,
+    answers: list[Answer],
+    *,
+    question_col: str = "Question",
+    answer_col: str = "Vendor Answer",
+    comment_col: str = "Comments",
+) -> bytes:
     """Fill answers into the original workbook; append a Provenance sheet."""
     if original:
         wb = load_workbook(io.BytesIO(original))
@@ -61,9 +78,15 @@ def export_workbook(original: bytes | None, answers: list[Answer], *,
         by_id = {a.question_id: a for a in answers}
         for row in ws.iter_rows(min_row=2):
             key_cell = row[q_col - 1] if q_col else None
-            ans = by_question.get(str(key_cell.value).strip()) if key_cell and key_cell.value else None
+            ans = (
+                by_question.get(str(key_cell.value).strip())
+                if key_cell and key_cell.value
+                else None
+            )
             if ans is None and row[0].value:
-                ans = by_id.get(str(row[0].value).strip()) or by_id.get(str(row[1].value).strip() if len(row) > 1 and row[1].value else "")
+                ans = by_id.get(str(row[0].value).strip()) or by_id.get(
+                    str(row[1].value).strip() if len(row) > 1 and row[1].value else ""
+                )
             if not ans:
                 continue
             ws.cell(row=key_cell.row, column=a_col, value=_final_text(ans))
@@ -72,26 +95,51 @@ def export_workbook(original: bytes | None, answers: list[Answer], *,
         wb = Workbook()
         ws = wb.active
         ws.title = "Questionnaire"
-        for col, name in enumerate(["Section", "Qnum", "Question", answer_col, comment_col], start=1):
+        for col, name in enumerate(
+            ["Section", "Qnum", "Question", answer_col, comment_col], start=1
+        ):
             ws.cell(row=1, column=col, value=name).font = Font(bold=True)
         for r, a in enumerate(answers, start=2):
-            for col, val in enumerate([a.section, a.question_id, a.question, _final_text(a), _comment(a)], start=1):
+            for col, val in enumerate(
+                [a.section, a.question_id, a.question, _final_text(a), _comment(a)], start=1
+            ):
                 ws.cell(row=r, column=col, value=val)
 
     prov = wb.create_sheet("Provenance")
-    headers = ["Question ID", "Route", "Review status", "Confidence", "Citations",
-               "Abstain reason", "Reviewer", "Reviewed at"]
+    headers = [
+        "Question ID",
+        "Route",
+        "Review status",
+        "Confidence",
+        "Citations",
+        "Abstain reason",
+        "Reviewer",
+        "Reviewed at",
+    ]
     for col, name in enumerate(headers, start=1):
         cell = prov.cell(row=1, column=col, value=name)
         cell.font = Font(bold=True)
     for r, a in enumerate(answers, start=2):
         cites = "; ".join(f"{c.doc_title} ({c.chunk_id})" for c in a.citations)
-        for col, val in enumerate([a.question_id, _ROUTE_LABEL[a.route], a.status.value,
-                                   a.confidence, cites, a.abstain_reason or "",
-                                   a.reviewer or "", a.reviewed_at or ""], start=1):
+        for col, val in enumerate(
+            [
+                a.question_id,
+                _ROUTE_LABEL[a.route],
+                a.status.value,
+                a.confidence,
+                cites,
+                a.abstain_reason or "",
+                a.reviewer or "",
+                a.reviewed_at or "",
+            ],
+            start=1,
+        ):
             prov.cell(row=r, column=col, value=val)
-    prov.cell(row=len(answers) + 3, column=1,
-              value=f"Generated by medsec on {datetime.now(timezone.utc).isoformat(timespec='seconds')}")
+    prov.cell(
+        row=len(answers) + 3,
+        column=1,
+        value=f"Generated by medsec on {datetime.now(UTC).isoformat(timespec='seconds')}",
+    )
     for ws_ in (prov,):
         for col_cells in ws_.columns:
             width = min(60, max(12, max(len(str(c.value or "")) for c in col_cells) + 2))

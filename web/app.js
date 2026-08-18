@@ -225,14 +225,14 @@ const ROUTE_META = {
 
 function buildDonutSvg(counts) {
   const total = ROUTE_ORDER.reduce((sum, k) => sum + (counts[k] || 0), 0);
-  const size = 148, r = 56, cx = size / 2, cy = size / 2, stroke = 20;
+  const size = 170, r = 60, cx = size / 2, cy = size / 2, stroke = 30;
   const circumference = 2 * Math.PI * r;
 
   if (total === 0) {
     return `<svg viewBox="0 0 ${size} ${size}">
       <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--color-border)" stroke-width="${stroke}"/>
-      <text x="${cx}" y="${cy - 4}" text-anchor="middle" class="donut-total-value">0</text>
-      <text x="${cx}" y="${cy + 14}" text-anchor="middle" class="donut-total-label">TOTAL</text>
+      <text x="${cx}" y="${cy + 2}" text-anchor="middle" class="donut-total-value">0</text>
+      <text x="${cx}" y="${cy + 22}" text-anchor="middle" class="donut-total-label">TOTAL</text>
     </svg>`;
   }
 
@@ -252,8 +252,8 @@ function buildDonutSvg(counts) {
   return `<svg viewBox="0 0 ${size} ${size}">
     <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--color-border)" stroke-width="${stroke}"/>
     ${segments}
-    <text x="${cx}" y="${cy - 4}" text-anchor="middle" class="donut-total-value">${fmtInt(total)}</text>
-    <text x="${cx}" y="${cy + 14}" text-anchor="middle" class="donut-total-label">TOTAL</text>
+    <text x="${cx}" y="${cy + 2}" text-anchor="middle" class="donut-total-value">${fmtInt(total)}</text>
+    <text x="${cx}" y="${cy + 22}" text-anchor="middle" class="donut-total-label">TOTAL</text>
   </svg>`;
 }
 

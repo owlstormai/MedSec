@@ -10,6 +10,7 @@ the Qnum column so downstream eval tooling can join back to the golden set.
 Run from the repo root:
     .venv/bin/python scripts/make_questionnaire.py
 """
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -61,9 +62,9 @@ ABSTAIN_SECTION = {
 # Fixed, deterministic selection of 40 golden ids spanning all three routes:
 # all 12 abstained + all 14 needs_review + first 14 auto_answered.
 SELECTED_IDS = (
-    [f"G-{n:03d}" for n in range(1, 15)]      # G-001..G-014 (auto_answered)
-    + [f"G-{n:03d}" for n in range(35, 49)]   # G-035..G-048 (needs_review)
-    + [f"G-{n:03d}" for n in range(49, 61)]   # G-049..G-060 (abstained)
+    [f"G-{n:03d}" for n in range(1, 15)]  # G-001..G-014 (auto_answered)
+    + [f"G-{n:03d}" for n in range(35, 49)]  # G-035..G-048 (needs_review)
+    + [f"G-{n:03d}" for n in range(49, 61)]  # G-049..G-060 (abstained)
 )
 
 
@@ -121,8 +122,8 @@ def build_workbook() -> Workbook:
         ws.cell(row=row_idx, column=1, value=section)
         ws.cell(row=row_idx, column=2, value=gid)
         ws.cell(row=row_idx, column=3, value=q["question"])
-        ws.cell(row=row_idx, column=4, value=None)   # Vendor Answer: filled by the pipeline
-        ws.cell(row=row_idx, column=5, value=None)   # Comments: filled by the pipeline
+        ws.cell(row=row_idx, column=4, value=None)  # Vendor Answer: filled by the pipeline
+        ws.cell(row=row_idx, column=5, value=None)  # Comments: filled by the pipeline
         for col in range(1, 6):
             ws.cell(row=row_idx, column=col).alignment = Alignment(
                 vertical="top", wrap_text=(col == 3)

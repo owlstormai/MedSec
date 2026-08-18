@@ -5,6 +5,7 @@ catches paraphrase. Both are implemented on langchain-core interfaces — no ser
 dependencies, so tests and CI run offline. The production path (Voyage embeddings +
 pgvector) plugs in behind the same Embeddings/VectorStore seams.
 """
+
 from __future__ import annotations
 
 import re
@@ -48,8 +49,15 @@ class TfidfEmbeddings(Embeddings):
 class HybridRetriever:
     """BM25 + dense candidates -> reciprocal rank fusion -> top-k chunks."""
 
-    def __init__(self, chunks: list[Document], *, k_bm25: int = 8, k_dense: int = 8,
-                 k_final: int = 5, rrf_k: int = 60):
+    def __init__(
+        self,
+        chunks: list[Document],
+        *,
+        k_bm25: int = 8,
+        k_dense: int = 8,
+        k_final: int = 5,
+        rrf_k: int = 60,
+    ):
         self.chunks = chunks
         self.k_bm25, self.k_dense, self.k_final, self.rrf_k = k_bm25, k_dense, k_final, rrf_k
         texts = [c.page_content for c in chunks]

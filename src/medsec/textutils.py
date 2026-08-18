@@ -6,6 +6,7 @@ must abstain) or conversational scaffolding ("walk us through" — should still
 draft and route to review). Offline heuristics stand in for what a production
 deployment would get from real embeddings; the seams are identical.
 """
+
 from __future__ import annotations
 
 import math
@@ -17,16 +18,131 @@ _TOKEN_RE = re.compile(r"[a-z0-9]+(?:\.[0-9]+)*")
 _WORD_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9.\-]*")
 
 STOPWORDS = frozenset(
-    """a an and are as at be been by can could do does for from has have how in is it its
-    of on or our shall should that the their there these this to was we what when where
-    which who will with within would you your please describe provide dos don if any all
-    such may must upon per via i.e e.g etc
-    why whom whose detail details explain specify indicate list tell walk story happens
-    often frequently quickly long many much minimum maximum currently ever also both
-    each either ensure ensures ensured conduct conducted perform performed required
-    require frequency us through about regarding towards toward
-    frame gain later number relationship various applicable appropriate relevant
-    robust comprehensive related obtain receive reduce""".split()
+    [
+        "a",
+        "an",
+        "and",
+        "are",
+        "as",
+        "at",
+        "be",
+        "been",
+        "by",
+        "can",
+        "could",
+        "do",
+        "does",
+        "for",
+        "from",
+        "has",
+        "have",
+        "how",
+        "in",
+        "is",
+        "it",
+        "its",
+        "of",
+        "on",
+        "or",
+        "our",
+        "shall",
+        "should",
+        "that",
+        "the",
+        "their",
+        "there",
+        "these",
+        "this",
+        "to",
+        "was",
+        "we",
+        "what",
+        "when",
+        "where",
+        "which",
+        "who",
+        "will",
+        "with",
+        "within",
+        "would",
+        "you",
+        "your",
+        "please",
+        "describe",
+        "provide",
+        "dos",
+        "don",
+        "if",
+        "any",
+        "all",
+        "such",
+        "may",
+        "must",
+        "upon",
+        "per",
+        "via",
+        "i.e",
+        "e.g",
+        "etc",
+        "why",
+        "whom",
+        "whose",
+        "detail",
+        "details",
+        "explain",
+        "specify",
+        "indicate",
+        "list",
+        "tell",
+        "walk",
+        "story",
+        "happens",
+        "often",
+        "frequently",
+        "quickly",
+        "long",
+        "many",
+        "much",
+        "minimum",
+        "maximum",
+        "currently",
+        "ever",
+        "also",
+        "both",
+        "each",
+        "either",
+        "ensure",
+        "ensures",
+        "ensured",
+        "conduct",
+        "conducted",
+        "perform",
+        "performed",
+        "required",
+        "require",
+        "frequency",
+        "us",
+        "through",
+        "about",
+        "regarding",
+        "towards",
+        "toward",
+        "frame",
+        "gain",
+        "later",
+        "number",
+        "relationship",
+        "various",
+        "applicable",
+        "appropriate",
+        "relevant",
+        "robust",
+        "comprehensive",
+        "related",
+        "obtain",
+        "receive",
+        "reduce",
+    ]
 )
 
 # Tiny bridge for questionnaire jargon whose corpus counterpart is a different
@@ -35,11 +151,13 @@ SYNONYMS = {"uptime": "availability", "downtime": "availability", "resilience": 
 
 # Questionnaire control-ID labels ("EKM-01:", "IAM-04.") name the row, not the
 # topic — strip them before relevance gating (retrieval keeps the full text).
-_CONTROL_ID_RE = re.compile(r"^\s*[A-Z]{2,6}[-_ ]?\d+(?:\.\d+)*\s*[:.\-–]\s*")
+_CONTROL_ID_RE = re.compile(r"^\s*[A-Z]{2,6}[-_ ]?\d+(?:\.\d+)*\s*[:.\-\u2013]\s*")
 
 # Surface forms that read as named entities / standards: acronyms, digit-bearing
 # identifiers, CamelCase.
-_ENTITY_SURFACE_RE = re.compile(r"^(?:[A-Z]{2,}[A-Za-z0-9.\-]*|\w*\d[\w.\-]*|[A-Z][a-z]+[A-Z][A-Za-z]*)$")
+_ENTITY_SURFACE_RE = re.compile(
+    r"^(?:[A-Z]{2,}[A-Za-z0-9.\-]*|\w*\d[\w.\-]*|[A-Z][a-z]+[A-Z][A-Za-z]*)$"
+)
 
 _PREFIX_LEN = 5  # "notifi(ed|cation)", "encrypt(s|ed|ion)" — cheap morphology folding
 
@@ -89,10 +207,17 @@ def _variants(t: str) -> list[str]:
 @dataclass
 class QuestionProfile:
     """A gated question, analyzed against the corpus vocabulary."""
-    topical: dict[str, float] = field(default_factory=dict)   # token -> idf weight (in-vocab, incl. folded forms)
-    gap_terms: dict[str, float] = field(default_factory=dict)  # OOV subject terms -> max weight (uncoverable)
-    scaffolding: set[str] = field(default_factory=set)         # OOV phrasing noise, excluded from scoring
-    entity_gaps: set[str] = field(default_factory=set)         # gap terms whose surface reads as a named standard
+
+    topical: dict[str, float] = field(
+        default_factory=dict
+    )  # token -> idf weight (in-vocab, incl. folded forms)
+    gap_terms: dict[str, float] = field(
+        default_factory=dict
+    )  # OOV subject terms -> max weight (uncoverable)
+    scaffolding: set[str] = field(default_factory=set)  # OOV phrasing noise, excluded from scoring
+    entity_gaps: set[str] = field(
+        default_factory=set
+    )  # gap terms whose surface reads as a named standard
 
     @property
     def weights(self) -> dict[str, float]:
@@ -107,8 +232,7 @@ class QuestionProfile:
         for text in evidence_texts:
             ev |= content_tokens(text)
         ev_prefixes = {_prefix(t) for t in ev}
-        return {t for t in self.topical
-                if (set(_variants(t)) & ev) or _prefix(t) in ev_prefixes}
+        return {t for t in self.topical if (set(_variants(t)) & ev) or _prefix(t) in ev_prefixes}
 
     def coverage(self, evidence_texts: list[str]) -> float:
         """IDF-weighted coverage. Gap terms sit in the denominator and can never
@@ -124,7 +248,9 @@ class QuestionProfile:
     def uncovered(self, evidence_texts: list[str]) -> list[str]:
         cov = self.covered(evidence_texts)
         missing = {t: w for t, w in self.weights.items() if t not in cov}
-        return sorted(missing, key=lambda t: (-missing[t], t))  # weight desc, then alpha: stable output
+        return sorted(
+            missing, key=lambda t: (-missing[t], t)
+        )  # weight desc, then alpha: stable output
 
 
 class Idf:

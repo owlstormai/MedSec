@@ -6,6 +6,7 @@ support, retrieval strength, and question coverage we compute a confidence score
 and route: auto_answered / needs_review / abstained. An uncitable claim is never
 softened — it pushes the answer toward review or abstention.
 """
+
 from __future__ import annotations
 
 import re
@@ -13,13 +14,14 @@ import re
 from langchain_core.documents import Document
 
 from .models import Citation, Claim, Route
-from .textutils import Idf, content_tokens, sentences, support
+from .textutils import Idf, sentences, support
 
 _MARKER_RE = re.compile(r"\[(C\d+)\]")
 
 
-def extract_claims(draft: str, citations: list[Citation],
-                   chunk_texts: dict[str, str]) -> list[Claim]:
+def extract_claims(
+    draft: str, citations: list[Citation], chunk_texts: dict[str, str]
+) -> list[Claim]:
     by_marker = {c.marker: c for c in citations}
     claims = []
     for sent in sentences(draft):
@@ -40,14 +42,28 @@ def extract_claims(draft: str, citations: list[Citation],
     # re-score any claim that inherited markers from a trailing fragment
     for c in claims:
         if c.markers and c.support == 0.0:
-            c.support = round(max((support(c.text, chunk_texts.get(by_marker[m].chunk_id, ""))
-                                   for m in c.markers if m in by_marker), default=0.0), 4)
+            c.support = round(
+                max(
+                    (
+                        support(c.text, chunk_texts.get(by_marker[m].chunk_id, ""))
+                        for m in c.markers
+                        if m in by_marker
+                    ),
+                    default=0.0,
+                ),
+                4,
+            )
     return claims
 
 
-def score_and_route(question: str, draft: str, citations: list[Citation],
-                    hits: list[tuple[Document, float]], cfg: dict, idf: Idf
-                    ) -> tuple[list[Claim], float, Route, str | None]:
+def score_and_route(
+    question: str,
+    draft: str,
+    citations: list[Citation],
+    hits: list[tuple[Document, float]],
+    cfg: dict,
+    idf: Idf,
+) -> tuple[list[Claim], float, Route, str | None]:
     r = cfg["routing"]
     chunk_texts = {d.metadata["chunk_id"]: d.page_content for d, _ in hits}
     cited_texts = [chunk_texts[c.chunk_id] for c in citations if c.chunk_id in chunk_texts]

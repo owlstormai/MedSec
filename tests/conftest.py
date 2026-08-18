@@ -14,5 +14,5 @@ FIXTURES = Path(__file__).parent / "fixtures"
 @pytest.fixture(scope="session")
 def pipeline():
     cfg = load_config()
-    cfg["provider"] = "offline"   # tests never touch the network
+    cfg["provider"] = "offline"  # tests never touch the network
     return Pipeline(FIXTURES / "corpus", cfg)
