@@ -13,7 +13,7 @@ import re
 from langchain_core.documents import Document
 
 from .models import Citation, Claim, Route
-from .textutils import content_tokens, sentences, support
+from .textutils import Idf, content_tokens, sentences, support
 
 _MARKER_RE = re.compile(r"\[(C\d+)\]")
 
@@ -45,27 +45,8 @@ def extract_claims(draft: str, citations: list[Citation],
     return claims
 
 
-def question_coverage(question: str, cited_chunks: list[str]) -> float:
-    """How much of the question's vocabulary the cited evidence actually covers."""
-    q = content_tokens(question)
-    if not q:
-        return 0.0
-    covered = set()
-    for text in cited_chunks:
-        covered |= q & content_tokens(text)
-    return len(covered) / len(q)
-
-
-def missing_terms(question: str, cited_chunks: list[str]) -> list[str]:
-    q = content_tokens(question)
-    covered = set()
-    for text in cited_chunks:
-        covered |= q & content_tokens(text)
-    return sorted(q - covered)
-
-
 def score_and_route(question: str, draft: str, citations: list[Citation],
-                    hits: list[tuple[Document, float]], cfg: dict
+                    hits: list[tuple[Document, float]], cfg: dict, idf: Idf
                     ) -> tuple[list[Claim], float, Route, str | None]:
     r = cfg["routing"]
     chunk_texts = {d.metadata["chunk_id"]: d.page_content for d, _ in hits}
@@ -75,26 +56,36 @@ def score_and_route(question: str, draft: str, citations: list[Citation],
     grounded = [c for c in claims if c.support >= r["claim_support_floor"] and c.markers]
 
     if not draft or not grounded:
-        reason = _abstain_reason(question, cited_texts or [d.page_content for d, _ in hits])
+        reason = _abstain_reason(question, cited_texts or [d.page_content for d, _ in hits], idf)
         return claims, 0.0, Route.ABSTAIN, reason
 
+    prof = idf.profile(question)
     mean_support = sum(c.support for c in grounded) / len(grounded)
     strength = max((s for _, s in hits), default=0.0)
-    coverage = question_coverage(question, cited_texts)
-    confidence = round(0.5 * mean_support + 0.2 * strength + 0.3 * coverage, 4)
+    coverage = prof.coverage(cited_texts)
+    # Coverage is the primary signal: an answer that does not address the
+    # question's distinctive vocabulary cannot be confident, however fluent.
+    confidence = round(coverage * (0.6 + 0.25 * strength + 0.15 * mean_support), 4)
 
-    if any(c.support < r["claim_support_floor"] for c in claims):
-        # A partially-unsupported draft never auto-sends, whatever the average says.
+    covered = prof.covered(cited_texts)
+    distinctive = prof.distinctive(top_n=2)
+    gate_ok = bool(distinctive & covered)
+    # A named standard the corpus has never seen (FedRAMP, ISO 27001, SOC 1)
+    # cannot be answered from it, whatever else the draft covers. Abstain.
+    if prof.entity_gaps:
+        return claims, confidence, Route.ABSTAIN, _abstain_reason(question, cited_texts, idf)
+
+    if confidence < r["review_threshold"] or (not gate_ok and confidence < r["auto_threshold"]):
+        return claims, confidence, Route.ABSTAIN, _abstain_reason(question, cited_texts, idf)
+    if not gate_ok or prof.gap_terms or any(c.support < r["claim_support_floor"] for c in claims):
         return claims, min(confidence, r["auto_threshold"] - 0.01), Route.REVIEW, None
     if confidence >= r["auto_threshold"]:
         return claims, confidence, Route.AUTO, None
-    if confidence >= r["review_threshold"]:
-        return claims, confidence, Route.REVIEW, None
-    return claims, confidence, Route.ABSTAIN, _abstain_reason(question, cited_texts)
+    return claims, confidence, Route.REVIEW, None
 
 
-def _abstain_reason(question: str, evidence: list[str]) -> str:
-    gaps = missing_terms(question, evidence)
+def _abstain_reason(question: str, evidence: list[str], idf: Idf) -> str:
+    gaps = idf.profile(question).uncovered(evidence)
     shown = ", ".join(gaps[:6]) if gaps else "the requested control"
     return (
         f"No policy coverage found for: {shown}. "

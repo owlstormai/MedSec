@@ -14,7 +14,7 @@ from __future__ import annotations
 from langchain_core.documents import Document
 
 from .models import Citation
-from .textutils import content_tokens, sentences, support
+from .textutils import Idf, QuestionProfile, content_tokens, sentences, support
 
 
 def _mk_citations(hits: list[tuple[Document, float]]) -> list[Citation]:
@@ -32,23 +32,28 @@ def _mk_citations(hits: list[tuple[Document, float]]) -> list[Citation]:
 
 
 class OfflineDrafter:
-    def __init__(self, *, max_claims: int = 3, sentence_relevance_floor: float = 0.10):
+    def __init__(self, idf: Idf, *, max_claims: int = 3, sentence_relevance_floor: float = 0.25):
+        self.idf = idf
         self.max_claims = max_claims
         self.floor = sentence_relevance_floor
 
     def draft(self, question: str, hits: list[tuple[Document, float]]) -> tuple[str, list[Citation]]:
         """Compose an extractive, citation-marked draft. Empty draft => nothing groundable."""
         citations = _mk_citations(hits)
-        q_tokens = content_tokens(question)
-        if not q_tokens:
+        prof = self.idf.profile(question)
+        if not prof.weights:
             return "", []
-        # Score every sentence in every retrieved chunk against the question.
+        distinctive = prof.distinctive(top_n=3)
+        # Score every sentence in every retrieved chunk against the question,
+        # weighting rare question terms far above generic ones.
         scored: list[tuple[float, str, Citation]] = []
         for cit, (doc, _) in zip(citations, hits):
             for sent in sentences(doc.page_content):
                 if len(sent) < 25:
                     continue
-                overlap = len(q_tokens & content_tokens(sent)) / len(q_tokens)
+                if not (prof.covered([sent]) & distinctive):
+                    continue  # a sentence covering none of the question's key terms is noise
+                overlap = prof.coverage([sent])
                 if overlap >= self.floor:
                     scored.append((overlap, sent, cit))
         if not scored:
@@ -109,12 +114,12 @@ class ClaudeDrafter:
         return text, used
 
 
-def make_drafter(provider: str, cfg: dict):
+def make_drafter(provider: str, cfg: dict, idf: Idf):
     d = cfg.get("drafting", {})
-    kwargs = dict(
-        max_claims=d.get("max_claims", 3),
-        sentence_relevance_floor=d.get("sentence_relevance_floor", 0.10),
-    )
     if provider == "claude":
-        return ClaudeDrafter(max_claims=kwargs["max_claims"])
-    return OfflineDrafter(**kwargs)
+        return ClaudeDrafter(max_claims=d.get("max_claims", 3))
+    return OfflineDrafter(
+        idf,
+        max_claims=d.get("max_claims", 3),
+        sentence_relevance_floor=d.get("sentence_relevance_floor", 0.25),
+    )

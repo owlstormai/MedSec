@@ -11,4 +11,4 @@ routing:
   claim_support_floor: 0.35 # min lexical support for a claim to count as grounded
 drafting:
   max_claims: 3
-  sentence_relevance_floor: 0.10
+  sentence_relevance_floor: 0.20

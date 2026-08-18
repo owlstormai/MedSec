@@ -11,6 +11,7 @@ from .groundedness import score_and_route
 from .ingest import load_corpus
 from .models import Answer, Question, Route
 from .retrieval import HybridRetriever
+from .textutils import SYNONYMS, Idf, strip_control_label
 
 
 def _new_id(prefix: str) -> str:
@@ -24,17 +25,22 @@ class Pipeline:
         self.cfg = cfg or load_config()
         self.provider = resolve_provider(self.cfg)
         r = self.cfg["retrieval"]
+        chunks = load_corpus(corpus_dir)
         self.retriever = HybridRetriever(
-            load_corpus(corpus_dir),
+            chunks,
             k_bm25=r["k_bm25"], k_dense=r["k_dense"],
             k_final=r["k_final"], rrf_k=r["rrf_k"],
         )
-        self.drafter = make_drafter(self.provider, self.cfg)
+        self.idf = Idf([c.page_content for c in chunks])
+        self.drafter = make_drafter(self.provider, self.cfg, self.idf)
 
     def answer(self, q: Question) -> Answer:
-        hits = self.retriever.retrieve(q.text)
-        draft, citations = self.drafter.draft(q.text, hits) if hits else ("", [])
-        claims, confidence, route, reason = score_and_route(q.text, draft, citations, hits, self.cfg)
+        query = q.text + " " + " ".join(
+            SYNONYMS[t] for t in SYNONYMS if t in q.text.lower())
+        hits = self.retriever.retrieve(query)  # full text + synonym bridge (BM25 can use real § citations)
+        gated = strip_control_label(q.text)     # gating/drafting sees the topic, not the row label
+        draft, citations = self.drafter.draft(gated, hits) if hits else ("", [])
+        claims, confidence, route, reason = score_and_route(gated, draft, citations, hits, self.cfg, self.idf)
         return Answer(
             answer_id=_new_id("a"),
             question_id=q.question_id,
