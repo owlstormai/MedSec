@@ -1,0 +1,7 @@
+# Regression gates — CI fails when any metric drops below its floor.
+recall_at_5: 0.85            # expected docs found in top-5 retrieved
+mrr: 0.70                    # first relevant doc near the top
+faithfulness: 0.90           # mean claim support across answered questions
+abstention_precision: 0.70   # when we abstain, we were right to
+abstention_recall: 0.85      # headline: we abstain when we should (no confident guessing)
+route_accuracy: 0.65         # exact 3-way route match (informational floor)
