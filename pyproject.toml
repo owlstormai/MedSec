@@ -1,0 +1,32 @@
+[project]
+name = "medsec"
+version = "0.1.0"
+description = "Grounded-answer RAG for vendor security questionnaires: cites or abstains, never guesses."
+requires-python = ">=3.12"
+dependencies = [
+    "langchain-core>=0.3",
+    "langchain-text-splitters>=0.3",
+    "rank-bm25>=0.2.2",
+    "scikit-learn>=1.5",
+    "numpy>=1.26",
+    "fastapi>=0.115",
+    "uvicorn>=0.32",
+    "openpyxl>=3.1",
+    "pydantic>=2.9",
+    "pyyaml>=6.0",
+    "python-multipart>=0.0.12",
+]
+
+[project.optional-dependencies]
+claude = ["langchain-anthropic>=0.3"]
+dev = ["pytest>=8.3", "httpx>=0.27"]
+
+[project.scripts]
+medsec = "medsec.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/medsec"]
