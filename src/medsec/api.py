@@ -47,8 +47,12 @@ def _pipe() -> Pipeline:
 def _db() -> Store:
     global _store
     if _store is None:
-        DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-        _store = Store(DB_PATH)
+        dsn = os.environ.get("DATABASE_URL")  # Neon via Vercel Marketplace
+        if dsn:
+            _store = Store(dsn)
+        else:
+            DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+            _store = Store(DB_PATH)
         _seed_demo(_store)
     return _store
 
@@ -58,7 +62,7 @@ def _seed_demo(store: Store) -> None:
     database — seed the bundled sample run so visitors never land on an empty
     dashboard. Local runs keep their real history and are never seeded."""
     if not os.environ.get("VERCEL") or store.list_runs() or not SAMPLE.exists():
-        return
+        return  # seed only an empty serverless store; persistent history wins
     data = SAMPLE.read_bytes()
     questions = read_questionnaire(data)
     run_id = store.create_run(SAMPLE.name, data, ("Question", "Section", "Qnum"))
