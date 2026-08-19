@@ -49,7 +49,21 @@ def _db() -> Store:
     if _store is None:
         DB_PATH.parent.mkdir(parents=True, exist_ok=True)
         _store = Store(DB_PATH)
+        _seed_demo(_store)
     return _store
+
+
+def _seed_demo(store: Store) -> None:
+    """On serverless, each instance starts with an empty per-instance /tmp
+    database — seed the bundled sample run so visitors never land on an empty
+    dashboard. Local runs keep their real history and are never seeded."""
+    if not os.environ.get("VERCEL") or store.list_runs() or not SAMPLE.exists():
+        return
+    data = SAMPLE.read_bytes()
+    questions = read_questionnaire(data)
+    run_id = store.create_run(SAMPLE.name, data, ("Question", "Section", "Qnum"))
+    answers, ms = _pipe().run(questions)
+    store.finish_run(run_id, answers, ms)
 
 
 @app.get("/api/health")

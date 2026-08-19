@@ -110,8 +110,10 @@ are required. Add `ANTHROPIC_API_KEY` in the project's environment settings to e
 drafting.
 
 One demo-tier caveat: on serverless, run history lives in SQLite under `/tmp`, which is
-per-instance and resets on cold starts. Fine for a showcase; the production path (documented
-above) is Postgres.
+**per-instance** and resets on cold starts — so each instance auto-seeds itself with the
+bundled sample run, and visitors always land on a populated dashboard. Reviews and uploads
+persist only within a warm instance; for real persistence the production path (documented
+above) is Marketplace Postgres.
 
 ## Author
 **Paul Wojnicki** — [LinkedIn](https://linkedin.com/in/pauljwojnicki) · [Owlstorm LLC](https://www.owlstorm.ai)
