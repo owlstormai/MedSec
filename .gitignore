@@ -11,3 +11,6 @@ runs/
 answered_*.xlsx
 .vercel
 .env*
+.agents/
+skills-lock.json
+.env*.local
