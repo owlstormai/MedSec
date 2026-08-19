@@ -101,6 +101,18 @@ tests/             offline unit tests with a tiny fixture corpus
 docs/              design spec, API contract, data spec, diagrams
 ```
 
+## Deploy to Vercel
+
+The repo deploys as-is from the GitHub link: [vercel.com/new](https://vercel.com/new) → import
+`owlstormai/MedSec` → Deploy (no framework preset or env vars needed). `main.py` exposes the
+FastAPI app for Vercel's zero-config Python runtime, and the offline drafter means no API keys
+are required. Add `ANTHROPIC_API_KEY` in the project's environment settings to enable Claude
+drafting.
+
+One demo-tier caveat: on serverless, run history lives in SQLite under `/tmp`, which is
+per-instance and resets on cold starts. Fine for a showcase; the production path (documented
+above) is Postgres.
+
 ## Author
 **Paul Wojnicki** — [LinkedIn](https://linkedin.com/in/pauljwojnicki) · [Owlstorm LLC](https://www.owlstorm.ai)
 

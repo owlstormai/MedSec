@@ -1,0 +1,13 @@
+# Mirror of pyproject dependencies for platforms that install from requirements.txt
+# (e.g. Vercel's Python builder). Keep in sync with pyproject.toml.
+langchain-core>=0.3
+langchain-text-splitters>=0.3
+rank-bm25>=0.2.2
+scikit-learn>=1.5
+numpy>=1.26
+fastapi>=0.115
+uvicorn>=0.32
+openpyxl>=3.1
+pydantic>=2.9
+pyyaml>=6.0
+python-multipart>=0.0.12

@@ -17,7 +17,17 @@ from .pipeline import Pipeline
 from .storage import Store
 from .xlsx_io import export_workbook, read_questionnaire
 
-DB_PATH = Path(os.environ.get("MEDSEC_DB", REPO_ROOT / "runs" / "medsec.db"))
+
+def _default_db() -> Path:
+    # Serverless filesystems (VERCEL is set in that environment) are read-only
+    # except /tmp — state there is per-instance and resets on cold start, which
+    # is fine for the demo; production persistence is Postgres.
+    if os.environ.get("VERCEL"):
+        return Path("/tmp/medsec.db")
+    return REPO_ROOT / "runs" / "medsec.db"
+
+
+DB_PATH = Path(os.environ.get("MEDSEC_DB", _default_db()))
 SAMPLE = REPO_ROOT / "data" / "questionnaires" / "sample_hecvat.xlsx"
 EVAL_RESULTS = REPO_ROOT / "evals" / "results"
 
